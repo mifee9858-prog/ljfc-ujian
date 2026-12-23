@@ -80,7 +80,7 @@ function render(){
  if(tab==='players'){showPlayers();$('#search').oninput=showPlayers;$('#cat').onchange=showPlayers;}
  if(tab==='payments'){showPayments();$('#payFilter').onchange=showPayments;}
  if(tab==='register')$('#reg').onsubmit=e=>{e.preventDefault();run(async()=>{const player=Object.fromEntries(new FormData(e.target));if(!['name','address','school','guardian'].every(k=>/^UJIAN\b/i.test(player[k])))throw Error('Mulakan data rekaan dengan UJIAN.');await api('register',{player});toast('Pemain ujian didaftarkan.');tab=role==='Parent'?'overview':'players';await refresh();});};
- app.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>run(async()=>{await api('role',{email:b.dataset.role,role:b.dataset.next});await refresh();toast('Peranan dikemaskini.');}));wireInstall();
+ app.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>run(async()=>{await api('role',{email:b.dataset.role,role:b.dataset.next});await refresh();toast('Peranan dikemaskini.');}));wireInstall();window.LJFCPush?.wire();
 }
 function field(name,label,type,placeholder,attrs=''){return '<label>'+label+'<input name="'+name+'" type="'+type+'" placeholder="'+placeholder+'" required '+attrs+'></label>';}
 function showPlayers(){const q=$('#search').value.toLowerCase(),cat=$('#cat').value;const p=data.players.filter(p=>p.name.toLowerCase().includes(q)&&(cat==='Semua'||p.category===cat));$('#playerTable').innerHTML='<div class="table-wrap"><table><thead><tr><th>Nama pemain</th><th>Kategori</th><th>Saiz</th><th>Status</th></tr></thead><tbody>'+p.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.category)+'</td><td>'+esc(x.size)+'</td><td>'+esc(x.status)+'</td></tr>').join('')+'</tbody></table></div>'+(!p.length?'<p>Tiada pemain sepadan.</p>':'');}
@@ -98,6 +98,6 @@ function uploadDialog(id){
 async function run(fn){if(busy)return;busy=true;try{await fn();}catch(e){toast(e.message||'Ralat. Cuba semula.');}finally{busy=false;}}
 function wireInstall(){const b=$('#install');if(b)b.onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;b.hidden=true;}};}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if($('#install'))$('#install').hidden=false;});
-$('#logout').onclick=()=>run(async()=>{try{await api('logout');}finally{token='';demoRole='';tab='overview';login();}});
+$('#logout').onclick=()=>run(async()=>{try{await window.LJFCPush?.beforeLogout();await api('logout');}finally{token='';demoRole='';tab='overview';login();}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 login();run(callback);
